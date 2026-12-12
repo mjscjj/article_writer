@@ -161,7 +161,9 @@ class LLMClient:
 def _parse_json(text: str) -> dict:
     """尝试从 LLM 输出中解析 JSON，容忍 markdown 代码块包裹和部分字段值误包裹。"""
     text = text.strip()
-    fence_match = re.search(r"```(?:json)?\s*\n?(.*?)```", text, re.DOTALL)
+    # Only unwrap a fence around the whole reply: an article may contain code fences inside
+    # its JSON strings, and searching anywhere would cut the JSON apart.
+    fence_match = re.fullmatch(r"```(?:json)?\s*\n?(.*?)```", text, re.DOTALL)
     if fence_match:
         text = fence_match.group(1).strip()
     result = json.loads(text)
